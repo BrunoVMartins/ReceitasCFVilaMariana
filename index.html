@@ -35,7 +35,7 @@ button.alt{background:none;color:var(--acc)}
 <label for="meds">Medicamentos e forma de uso (um por linha)</label>
 <textarea id="meds" rows="5" required>CONFORME RECEITA ANEXA.
 </textarea>
-<button>Baixar PDF (A4)</button><button type="reset" class="alt">Limpar</button>
+<button>Abrir PDF (A4)</button><button type="reset" class="alt">Limpar</button>
 </form>
 <p id="msg" role="status"></p>
 </div>
@@ -106,9 +106,11 @@ $('f').onsubmit=e=>{
   e.preventDefault();
   if($('meds').value.split('\n').length>18)return diga('Use no máximo 18 linhas de medicamentos.');
   if(!window.jspdf)return diga('Sem conexão com o gerador de PDF. Recarregue a página.');
+  const url=URL.createObjectURL(pdf());
+  if(window.open(url,'_blank'))return diga('PDF aberto em nova aba. Imprima em A4, tamanho real, ou baixe.');
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(pdf());a.download='solicitacao-receita.pdf';a.click();
-  diga('PDF gerado. Imprima em A4, tamanho real.');
+  a.href=url;a.download='solicitacao-receita.pdf';a.click();
+  diga('O navegador bloqueou a nova aba, então o PDF foi baixado.');
 };
 $('f').onreset=()=>{$('bruto').value='';diga('')};
 </script>
