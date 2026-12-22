@@ -21,16 +21,27 @@ button.alt{background:none;color:var(--acc)}
 #topo{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:8px}
 #topo h1{margin:0}
 #logo{width:130px;height:auto;background:#fff;border-radius:8px;padding:6px}
+#colar{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px rgba(63,64,149,.14);padding:0 14px}
+#colar[open]{padding-bottom:14px}
+#colar summary{display:flex;justify-content:space-between;align-items:center;gap:12px;list-style:none;cursor:pointer;font-weight:700;color:var(--acc);padding:12px 0}
+#colar summary::-webkit-details-marker{display:none}
+#colar svg{flex:none;box-sizing:content-box;padding:8px;border-radius:10px;background:var(--acc);color:var(--on);transition:transform .15s}
+#colar summary:hover svg{transform:scale(1.08)}
+#colar .fecha,#colar[open] .abre{display:none}
+#colar[open] .fecha{display:block}
+#colar textarea{background:var(--bg)}
 </style>
 <body>
 <main>
 <div class="tela">
 <div id="topo"><img id="logo" src="sus.webp" alt="Logotipo do SUS"><h1>Renovação de receita</h1></div>
 <p><strong>Atenção:</strong> peça a renovação com 7 dias de antecedência. Não deixe a medicação acabar.</p>
-<label for="bruto">Colar texto do cadastro</label>
-<textarea id="bruto" rows="4" placeholder="Nome: …&#10;CPF ou CNS: …&#10;Telefone: (00) 90000-0000"></textarea>
+<details id="colar">
+<summary>Extrair texto copiado<svg class="abre" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9 3 3M3 9V3h6M15 9l6-6M15 3h6v6M9 15l-6 6M3 15v6h6M15 15l6 6M21 15v6h-6"/></svg><svg class="fecha" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l6 6M9 3v6H3M21 3l-6 6M15 3v6h6M3 21l6-6M3 15h6v6M21 21l-6-6M21 15h-6v6"/></svg></summary>
+<textarea id="bruto" aria-label="Texto do cadastro" rows="4" placeholder="Nome: …&#10;CPF ou CNS: …&#10;Telefone: (00) 90000-0000"></textarea>
 <button type="button" id="ext">Extrair dados</button>
 <button type="button" class="alt" onclick="document.getElementById('f').reset()">Limpar</button>
+</details>
 <form id="f">
 <label for="clinica">Clínica</label><input id="clinica" value="CLÍNICA DA FAMÍLIA VILA MARIANA" required>
 <label for="equipe">Equipe</label><select id="equipe" required><option value="">Escolha a equipe</option><option>ESPAÇO FAMÍLIA</option><option>ESPERANÇA</option></select>
@@ -117,7 +128,7 @@ $('f').onsubmit=e=>{
   a.href=url;a.download='solicitacao-receita.pdf';a.click();
   diga('O navegador bloqueou a nova aba, então o PDF foi baixado.');
 };
-$('f').onreset=()=>{$('bruto').value='';diga('')};
+$('f').onreset=e=>{e.preventDefault();history.scrollRestoration='manual';location.replace(location.pathname)};
 </script>
 </body>
 </html>
