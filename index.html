@@ -7,9 +7,9 @@
 <meta name="claude:search" content="Formulário para pedir renovação de receita em uma clínica da família. A pessoa preenche paciente, contato e medicamentos e obtém uma folha com via da clínica e via do paciente para imprimir.">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#e8f0ee;--fg:#12302c;--card:#fff;--line:#8aa8a1;--acc:#0b6e5f;--on:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1f1c;--fg:#e4f1ee;--card:#17302b;--line:#4d7068;--acc:#5cd1ba;--on:#06221d;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0f1f1c;--fg:#e4f1ee;--card:#17302b;--line:#4d7068;--acc:#5cd1ba;--on:#06221d;color-scheme:dark}
+:root{--bg:#e9eaf6;--fg:#1d1e4a;--card:#fff;--line:#9a9bc9;--acc:#3f4095;--on:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14152b;--fg:#e9e9f7;--card:#20213f;--line:#5c5d96;--acc:#aeb0f5;--on:#14152b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#14152b;--fg:#e9e9f7;--card:#20213f;--line:#5c5d96;--acc:#aeb0f5;--on:#14152b;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 'Atkinson Hyperlegible',Arial,sans-serif}
 main{max-width:720px;margin:auto;padding:20px 16px}
@@ -18,15 +18,19 @@ label{display:block;font-weight:700;margin-top:14px}
 input,textarea,select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
 button{font:inherit;font-weight:700;margin:18px 8px 0 0;padding:11px 20px;border:2px solid var(--acc);border-radius:6px;background:var(--acc);color:var(--on);cursor:pointer}
 button.alt{background:none;color:var(--acc)}
+#topo{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:8px}
+#topo h1{margin:0}
+#logo{width:130px;height:auto;background:#fff;border-radius:8px;padding:6px}
 </style>
 <body>
 <main>
 <div class="tela">
-<h1>Renovação de receita</h1>
+<div id="topo"><img id="logo" src="sus.webp" alt="Logotipo do SUS"><h1>Renovação de receita</h1></div>
 <p><strong>Atenção:</strong> peça a renovação com 7 dias de antecedência. Não deixe a medicação acabar.</p>
 <label for="bruto">Colar texto do cadastro</label>
 <textarea id="bruto" rows="4" placeholder="Nome: …&#10;CPF ou CNS: …&#10;Telefone: (00) 90000-0000"></textarea>
 <button type="button" id="ext">Extrair dados</button>
+<button type="button" class="alt" onclick="document.getElementById('f').reset()">Limpar</button>
 <form id="f">
 <label for="clinica">Clínica</label><input id="clinica" value="CLÍNICA DA FAMÍLIA VILA MARIANA" required>
 <label for="equipe">Equipe</label><select id="equipe" required><option value="">Escolha a equipe</option><option>ESPAÇO FAMÍLIA</option><option>ESPERANÇA</option></select>
