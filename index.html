@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Solicitação de renovação de receita</title>
+<meta name="claude:search" content="Formulário para pedir renovação de receita em uma clínica da família. A pessoa preenche paciente, contato e medicamentos e obtém uma folha com via da clínica e via do paciente para imprimir.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8f0ee;--fg:#12302c;--card:#fff;--line:#8aa8a1;--acc:#0b6e5f;--on:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1f1c;--fg:#e4f1ee;--card:#17302b;--line:#4d7068;--acc:#5cd1ba;--on:#06221d;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1f1c;--fg:#e4f1ee;--card:#17302b;--line:#4d7068;--acc:#5cd1ba;--on:#06221d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 'Atkinson Hyperlegible',Arial,sans-serif}
+main{max-width:720px;margin:auto;padding:20px 16px}
+h1{font-size:1.5rem;margin:0 0 8px}
+label{display:block;font-weight:700;margin-top:14px}
+input,textarea,select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+button{font:inherit;font-weight:700;margin:18px 8px 0 0;padding:11px 20px;border:2px solid var(--acc);border-radius:6px;background:var(--acc);color:var(--on);cursor:pointer}
+button.alt{background:none;color:var(--acc)}
+</style>
+<body>
+<main>
+<div class="tela">
+<h1>Renovação de receita</h1>
+<p><strong>Atenção:</strong> peça a renovação com 7 dias de antecedência. Não deixe a medicação acabar.</p>
+<label for="bruto">Colar texto do cadastro</label>
+<textarea id="bruto" rows="4" placeholder="Nome: …&#10;CPF ou CNS: …&#10;Telefone: (00) 90000-0000"></textarea>
+<button type="button" id="ext">Extrair dados</button>
+<form id="f">
+<label for="clinica">Clínica</label><input id="clinica" value="CLÍNICA DA FAMÍLIA VILA MARIANA" required>
+<label for="equipe">Equipe</label><select id="equipe" required><option value="">Escolha a equipe</option><option>ESPAÇO FAMÍLIA</option><option>ESPERANÇA</option></select>
+<label for="paciente">Nome do paciente</label><input id="paciente" required>
+<label for="doc">CNS ou CPF</label><input id="doc" inputmode="numeric" required>
+<label for="tel">Telefone(s)</label><input id="tel" type="text" inputmode="tel" required>
+<label for="meds">Medicamentos e forma de uso (um por linha)</label>
+<textarea id="meds" rows="5" required>CONFORME RECEITA ANEXA.
+</textarea>
+<button>Baixar PDF (A4)</button><button type="reset" class="alt">Limpar</button>
+</form>
+<p id="msg" role="status"></p>
+</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),diga=t=>$('msg').textContent=t;
+$('ext').onclick=()=>{
+  let t=$('bruto').value;
+  const fones=t.match(/(\(\d{2}\)|\b\d{2}[ ])\s*9?\d{4}[-\s]?\d{4}\b/g)||[];
+  fones.forEach(f=>t=t.replace(f,' '));
+  const doc=t.match(/(?<!\d)\d{3}[ .]?\d{4}[ .]?\d{4}[ .]?\d{4}(?!\d)/)||t.match(/(?<!\d)\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?!\d)/);
+  const rot=t.match(/^\s*(?:paciente|nome(?: completo| do paciente)?)\s*:\s*([\p{L}' ]+)/imu);
+  const linha=t.split('\n').map(l=>l.split('|')[0].trim()).find(l=>/^[\p{L}']+( [\p{L}']+)+$/u.test(l)&&!/^(nome d|unidade|sexo|telefone|endere|m[ãa]e|pai |cl[íi]nica|data )/i.test(l));
+  const nome=(rot?rot[1]:linha||'').trim(),ok=[];
+  if(nome){$('paciente').value=nome.toUpperCase();ok.push('nome')}
+  if(doc){$('doc').value=doc[0];ok.push('CPF/CNS')}
+  if(fones.length){$('tel').value=fones.map(f=>f.trim()).join(' / ');ok.push('telefone')}
+  diga(ok.length?'Preenchido: '+ok.join(', ')+'. Confira antes de gerar o PDF.':'Nada encontrado. Use uma informação por linha.');
+};
+function pdf(){
+  const d=new jspdf.jsPDF({unit:'mm',format:'a4'}),hoje=new Date(),ent=new Date(hoje);
+  ent.setDate(hoje.getDate()+7);
+  const br=x=>x.toLocaleDateString('pt-BR'),L=15,W=180;
+  const fonte=(n,b=true)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(n)};
+  fonte(11,false);
+  const meds=d.splitTextToSize($('meds').value.toUpperCase(),125);
+  const hm=Math.max(14,meds.length*4.8+5);
+  const sete='Solicite sempre a renovação da sua receita com 7 DIAS de antecedência. Não deixe sua medicação acabar para pedir a renovação!';
+  let y=15;
+  [false,true].forEach(pac=>{
+    const itens=pac?['Caso a sua receita fique pronta antes da data prevista, informaremos no(s) telefone(s) acima.','A data prevista para entrega poderá sofrer alteração em caso de feriado ou ponto facultativo.',sete]:[sete];
+    fonte(10.5);
+    const ls=itens.flatMap(i=>d.splitTextToSize('• '+i,W-6)),ha=ls.length*4.6+10;
+    if(pac){
+      if(y+ha+hm+85>292){d.addPage();y=15}
+      else{d.setLineDashPattern([1.5,1],0);d.line(12,y+5,198,y+5);d.setLineDashPattern([],0);y+=12}
+    }
+    const topo=y;
+    const atencao=()=>{
+      fonte(10.5);d.setFillColor(35);d.rect(L,y,W,ha,'F');d.setTextColor(255);
+      d.text(['ATENÇÃO:',...ls],L+3,y+6,{lineHeightFactor:1.24});d.setTextColor(0);y+=ha;
+    };
+    const linha=h=>{const i=y;y+=h;d.setDrawColor(200);d.line(L,y,L+W,y);d.setDrawColor(0);return i};
+    if(!pac)atencao();
+    let i=y;y+=16;fonte(12.5);
+    d.text([$('clinica').value.toUpperCase(),'SOLICITAÇÃO DE RENOVAÇÃO DE RECEITA'],105,i+6.5,{align:'center'});
+    d.line(L,y,L+W,y);
+    [['SOLICITADO EM:',br(hoje)],['PACIENTE:',$('paciente').value.toUpperCase()],['CPF/CNS:',$('doc').value],['TELEFONE(S):',$('tel').value]].forEach(([r,v])=>{
+      i=linha(8);fonte(10.5);d.text(r,L+3,i+5.5);const x=L+5+d.getTextWidth(r);
+      fonte(10.5,false);d.text(v,x,i+5.5,{maxWidth:L+W-x-2});
+    });
+    i=linha(hm);fonte(10.5);d.text(['MEDICAMENTO(S)','E FORMA(S) DE USO:'],L+3,i+5.5);
+    fonte(11,false);d.text(meds,L+45,i+5.5);
+    d.setLineWidth(.6);d.rect(70,y+4,70,13);d.setLineWidth(.2);
+    fonte(8.5);d.text('DATA PREVISTA PARA A ENTREGA',105,y+8.5,{align:'center'});
+    fonte(13);d.text(br(ent),105,y+14.5,{align:'center'});y+=21;
+    if(pac)atencao();
+    d.rect(L,topo,W,y-topo);
+    fonte(7.5);
+    if(!pac)d.text($('equipe').value,L,y+4);
+    d.text(pac?'VIA PACIENTE':'VIA CLÍNICA DA FAMÍLIA',L+W,y+4,{align:'right'});
+    y+=5;
+  });
+  return d.output('blob');
+}
+$('f').onsubmit=e=>{
+  e.preventDefault();
+  if($('meds').value.split('\n').length>18)return diga('Use no máximo 18 linhas de medicamentos.');
+  if(!window.jspdf)return diga('Sem conexão com o gerador de PDF. Recarregue a página.');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(pdf());a.download='solicitacao-receita.pdf';a.click();
+  diga('PDF gerado. Imprima em A4, tamanho real.');
+};
+$('f').onreset=()=>{$('bruto').value='';diga('')};
+</script>
+</body>
+</html>
