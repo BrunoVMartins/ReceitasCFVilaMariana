@@ -30,6 +30,8 @@ button.alt{background:none;color:var(--acc)}
 #colar .fecha,#colar[open] .abre{display:none}
 #colar[open] .fecha{display:block}
 #colar textarea{background:var(--bg)}
+#msgx:empty{display:none}
+#versao{font-size:.8rem;opacity:.7;text-align:right}
 </style>
 <body>
 <main>
@@ -42,6 +44,7 @@ button.alt{background:none;color:var(--acc)}
 <button type="button" id="ext">Extrair dados</button>
 <button type="button" class="alt" onclick="const b=document.getElementById('bruto');b.value='';b.focus()">Limpar</button>
 </details>
+<p id="msgx" role="status"></p>
 <form id="f">
 <label for="clinica">Clínica</label><input id="clinica" value="CLÍNICA DA FAMÍLIA VILA MARIANA" required>
 <label for="equipe">Equipe</label><select id="equipe" required><option value="">Escolha a equipe</option><option>ESPAÇO FAMÍLIA</option><option>ESPERANÇA</option></select>
@@ -54,6 +57,7 @@ button.alt{background:none;color:var(--acc)}
 <button>Abrir PDF (A4)</button><button type="reset" class="alt">Limpar</button>
 </form>
 <p id="msg" role="status"></p>
+<p id="versao">Versão 1.2</p>
 </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -70,8 +74,12 @@ $('ext').onclick=()=>{
   if(nome){$('paciente').value=nome.toUpperCase();ok.push('nome')}
   if(doc){$('doc').value=doc[0];ok.push('CPF/CNS')}
   if(fones.length){$('tel').value=fones.map(f=>f.trim()).join(' / ');ok.push('telefone')}
-  diga(ok.length?'Preenchido: '+ok.join(', ')+'. Confira antes de gerar o PDF.':'Nada encontrado. Use uma informação por linha.');
-  if(ok.length)$('colar').open=false;
+  $('msgx').textContent=(ok.length?'Preenchido: '+ok.join(', ')+'. Confira antes de gerar o PDF.':'Nada encontrado. Use uma informação por linha.');
+  if(ok.length){
+    $('colar').open=false;
+    const vazio=[...$('f').querySelectorAll('[required]')].find(c=>!c.validity.valid);
+    (vazio||$('f').querySelector('button:not([type=reset])')).focus();
+  }
 };
 function pdf(){
   const d=new jspdf.jsPDF({unit:'mm',format:'a4'}),hoje=new Date(),ent=new Date(hoje);
@@ -119,6 +127,9 @@ function pdf(){
   });
   return d.output('blob');
 }
+const padrao=()=>{if($('meds').value.trim()==='CONFORME RECEITA ANEXA.')$('meds').select()};
+$('meds').onfocus=()=>setTimeout(padrao);
+$('meds').onclick=padrao;
 $('f').onsubmit=e=>{
   e.preventDefault();
   if($('meds').value.split('\n').length>18)return diga('Use no máximo 18 linhas de medicamentos.');
