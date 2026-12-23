@@ -56,7 +56,7 @@ footer{margin-top:24px;font-size:.8rem;opacity:.75;text-align:center}
 <button>Abrir PDF (A4)</button><button type="reset" class="alt">Limpar</button>
 </form>
 <p id="msg" role="status"></p>
-<footer>Desenvolvido pela equipe da CF Vila Mariana<br>© 2026 · Versão 1.6</footer>
+<footer>Desenvolvido pela equipe da CF Vila Mariana<br>© 2026 · Versão 1.12</footer>
 </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -129,15 +129,28 @@ function pdf(){
 const padrao=()=>{if($('meds').value.trim()==='CONFORME RECEITA ANEXA.')$('meds').select()};
 $('meds').onfocus=()=>setTimeout(padrao);
 $('meds').onclick=padrao;
+// Registro interno: envia paciente e equipe ao Google Forms
+const FORM='https://docs.google.com/forms/d/e/1FAIpQLSf9IjRiptYBtg3qi32eGrCnbdxJgM1AgK506xHp65AaHUzY3Q/formResponse';
+const registrar=async aviso=>{
+  const nome=$('paciente').value.trim().toUpperCase(),equipe=$('equipe').value;
+  const chave=[new Date().toLocaleDateString('pt-BR'),nome,equipe].join('|');
+  try{if(localStorage.getItem('ultimoRegistro')===chave)return}catch(e){}
+  try{
+    await fetch(FORM,{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams({'entry.238224512':nome+' - '+new Date().toLocaleDateString('pt-BR')+' - '+equipe,'entry.2126039917':equipe})});
+    try{localStorage.setItem('ultimoRegistro',chave)}catch(e){}
+    diga(aviso+' Pedido enviado para o registro.');
+  }catch(e){diga(aviso+' ATENÇÃO: pedido não registrado. Verifique a internet.')}
+};
 $('f').onsubmit=e=>{
   e.preventDefault();
   if($('meds').value.split('\n').length>18)return diga('Use no máximo 18 linhas de medicamentos.');
   if(!window.jspdf)return diga('Sem conexão com o gerador de PDF. Recarregue a página.');
   const url=URL.createObjectURL(pdf());
-  if(window.open(url,'_blank'))return diga('PDF aberto em nova aba. Imprima em A4, tamanho real, ou baixe.');
+  if(window.open(url,'_blank')){const m='PDF aberto em nova aba. Imprima em A4, tamanho real, ou baixe.';diga(m);return registrar(m)}
   const a=document.createElement('a');
   a.href=url;a.download='solicitacao-receita.pdf';a.click();
-  diga('O navegador bloqueou a nova aba, então o PDF foi baixado.');
+  const m='O navegador bloqueou a nova aba, então o PDF foi baixado.';
+  diga(m);registrar(m);
 };
 $('f').onreset=e=>{e.preventDefault();history.scrollRestoration='manual';location.replace(location.pathname)};
 </script>
