@@ -56,7 +56,7 @@ footer{margin-top:24px;font-size:.8rem;opacity:.75;text-align:center}
 <button>Abrir PDF (A4)</button><button type="reset" class="alt">Limpar</button>
 </form>
 <p id="msg" role="status"></p>
-<footer>Desenvolvido pela equipe da CF Vila Mariana<br>© 2026 · Versão 1.12</footer>
+<footer>Desenvolvido pela equipe da CF Vila Mariana<br>© 2026 · Versão 1.15</footer>
 </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -80,7 +80,21 @@ $('ext').onclick=()=>{
     (vazio||$('f').querySelector('button:not([type=reset])')).focus();
   }
 };
+// Protocolo numérico: o mesmo pedido (paciente, equipe e dia) mantém o número neste computador
+const protocolos={};
+const protocolo=()=>{
+  const hoje=new Date().toLocaleDateString('pt-BR');
+  const chave=[hoje,$('paciente').value.trim().toUpperCase(),$('equipe').value].join('|');
+  let salvos={};
+  try{salvos=JSON.parse(localStorage.getItem('protocolos'))||{}}catch(e){}
+  if(salvos.dia!==hoje)salvos={dia:hoje};
+  const num=salvos[chave]||protocolos[chave]||String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
+  salvos[chave]=protocolos[chave]=num;
+  try{localStorage.setItem('protocolos',JSON.stringify(salvos))}catch(e){}
+  return num;
+};
 function pdf(){
+  const num=protocolo();
   const d=new jspdf.jsPDF({unit:'mm',format:'a4'}),hoje=new Date(),ent=new Date(hoje);
   ent.setDate(hoje.getDate()+7);
   const br=x=>x.toLocaleDateString('pt-BR'),L=15,W=180;
@@ -122,6 +136,7 @@ function pdf(){
     fonte(7.5);
     if(!pac)d.text($('equipe').value,L,y+4);
     d.text(pac?'VIA PACIENTE':'VIA CLÍNICA DA FAMÍLIA',L+W,y+4,{align:'right'});
+    d.text('PROTOCOLO: '+num,105,y+4,{align:'center'});
     y+=5;
   });
   return d.output('blob');
@@ -136,7 +151,7 @@ const registrar=async aviso=>{
   const chave=[new Date().toLocaleDateString('pt-BR'),nome,equipe].join('|');
   try{if(localStorage.getItem('ultimoRegistro')===chave)return}catch(e){}
   try{
-    await fetch(FORM,{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams({'entry.238224512':nome+' - '+new Date().toLocaleDateString('pt-BR')+' - '+equipe,'entry.2126039917':equipe})});
+    await fetch(FORM,{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams({'entry.238224512':nome+' - '+new Date().toLocaleDateString('pt-BR')+' '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' - '+equipe+' - '+protocolo(),'entry.2126039917':equipe})});
     try{localStorage.setItem('ultimoRegistro',chave)}catch(e){}
     diga(aviso+' Pedido enviado para o registro.');
   }catch(e){diga(aviso+' ATENÇÃO: pedido não registrado. Verifique a internet.')}
