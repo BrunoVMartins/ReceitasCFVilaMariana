@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Solicitação de renovação de receita</title>
+<title>Sistema de Renovação de Receitas</title>
 <link rel="icon" type="image/webp" href="sus.webp">
 <meta name="claude:search" content="Formulário para pedir renovação de receita em uma clínica da família. A pessoa preenche paciente, contato e medicamentos e obtém uma folha com via da clínica e via do paciente para imprimir.">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -36,8 +36,7 @@ footer{margin-top:24px;font-size:.8rem;opacity:.75;text-align:center}
 <body>
 <main>
 <div class="tela">
-<div id="topo"><img id="logo" src="sus.webp" alt="Logotipo do SUS"><h1>Renovação de receita</h1></div>
-<p><strong>Atenção:</strong> peça a renovação com 7 dias de antecedência. Não deixe a medicação acabar.</p>
+<div id="topo"><img id="logo" src="sus.webp" alt="Logotipo do SUS"><h1>Sistema de Renovação de Receitas</h1></div>
 <details id="colar">
 <summary>Extrair texto copiado<svg class="abre" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9 3 3M3 9V3h6M15 9l6-6M15 3h6v6M9 15l-6 6M3 15v6h6M15 15l6 6M21 15v6h-6"/></svg><svg class="fecha" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l6 6M9 3v6H3M21 3l-6 6M15 3v6h6M3 21l6-6M3 15h6v6M21 21l-6-6M21 15h-6v6"/></svg></summary>
 <textarea id="bruto" aria-label="Texto do cadastro" rows="4" placeholder="Nome: …&#10;CPF ou CNS: …&#10;Telefone: (00) 90000-0000"></textarea>
@@ -57,7 +56,7 @@ footer{margin-top:24px;font-size:.8rem;opacity:.75;text-align:center}
 <button>Abrir PDF (A4)</button><button type="reset" class="alt">Limpar</button>
 </form>
 <p id="msg" role="status"></p>
-<footer>Desenvolvido pela equipe da CF Vila Mariana<br>© Copyright 2026 · Versão 1.3</footer>
+<footer>Desenvolvido pela equipe da CF Vila Mariana<br>© 2026 · Versão 1.6</footer>
 </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
