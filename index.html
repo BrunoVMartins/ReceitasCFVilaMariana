@@ -20,6 +20,7 @@ button{font:inherit;font-weight:700;margin:18px 8px 0 0;padding:11px 20px;border
 button.alt{background:none;color:var(--acc)}
 #topo{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:8px}
 #topo h1{margin:0}
+#topo>div{flex:1 1 300px}
 #logo{width:130px;height:auto;background:#fff;border-radius:8px;padding:6px}
 #colar{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px rgba(63,64,149,.14);padding:0 14px}
 #colar[open]{padding-bottom:14px}
@@ -33,17 +34,17 @@ button.alt{background:none;color:var(--acc)}
 #msgx:empty{display:none}
 footer{margin-top:24px;font-size:.8rem;opacity:.75;text-align:center}
 #cep{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-left:auto;padding:8px 16px;border:2px solid var(--acc);border-radius:999px;background:var(--card);color:var(--acc);font-size:.9rem;font-weight:700;white-space:nowrap;text-decoration:none}
-#topo h1{flex:1 1 300px}
-@media(max-width:700px){#topo h1{order:1;flex-basis:100%}}
 #cep:hover{background:var(--acc);color:var(--on)}
 #cep:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-#f{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px rgba(63,64,149,.14);padding:2px 14px 16px}
+#f{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px rgba(63,64,149,.14);padding:0 14px 14px}
 #f input,#f textarea,#f select{background:var(--bg)}
+#f button,#colar button{display:block;width:100%;margin:14px 0 0}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
 </style>
 <body>
 <main>
 <div class="tela">
-<div id="topo"><img id="logo" src="sus.webp" alt="Logotipo do SUS"><h1>Sistema de Renovação de Receitas</h1><a id="cep" href="https://brunovmartins.github.io/CepCFVilaMariana/" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>CEP e Equipe</a></div>
+<div id="topo"><img id="logo" src="sus.webp" alt="Logotipo do SUS"><div><h1>Sistema de Renovação de Receitas</h1><div>Rio Verde, Goiás</div></div><a id="cep" href="https://brunovmartins.github.io/CepCFVilaMariana/" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>CEP e Equipe</a></div>
 <details id="colar">
 <summary>Extrair texto copiado<svg class="abre" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9 3 3M3 9V3h6M15 9l6-6M15 3h6v6M9 15l-6 6M3 15v6h6M15 15l6 6M21 15v6h-6"/></svg><svg class="fecha" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l6 6M9 3v6H3M21 3l-6 6M15 3v6h6M3 21l6-6M3 15h6v6M21 21l-6-6M21 15h-6v6"/></svg></summary>
 <textarea id="bruto" aria-label="Texto do cadastro" rows="4" placeholder="Nome: …&#10;CPF ou CNS: …&#10;Telefone: (00) 90000-0000"></textarea>
@@ -52,7 +53,7 @@ footer{margin-top:24px;font-size:.8rem;opacity:.75;text-align:center}
 </details>
 <p id="msgx" role="status"></p>
 <form id="f">
-<label for="clinica">Clínica</label><input id="clinica" value="CLÍNICA DA FAMÍLIA VILA MARIANA" required>
+<input type="hidden" id="clinica" value="CLÍNICA DA FAMÍLIA VILA MARIANA">
 <label for="equipe">Equipe</label><select id="equipe" required><option value="">Escolha a equipe</option><option>ESPAÇO FAMÍLIA</option><option>ESPERANÇA</option></select>
 <label for="paciente">Nome do paciente</label><input id="paciente" required>
 <label for="doc">CNS ou CPF</label><input id="doc" inputmode="numeric" required>
@@ -63,7 +64,7 @@ footer{margin-top:24px;font-size:.8rem;opacity:.75;text-align:center}
 <button>Abrir PDF (A4)</button><button type="reset" class="alt">Limpar</button>
 </form>
 <p id="msg" role="status"></p>
-<footer>Desenvolvido pela equipe da CF Vila Mariana<br>© 2026 · Versão 1.20</footer>
+<footer>Desenvolvido pela equipe da CF Vila Mariana<br>© 2026 · Versão 1.22</footer>
 </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
