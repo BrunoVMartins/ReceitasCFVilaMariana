@@ -38,7 +38,16 @@ footer{margin-top:24px;font-size:.8rem;opacity:.75;text-align:center}
 #cep:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #f{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px rgba(63,64,149,.14);padding:0 14px 14px}
 #f input,#f textarea,#f select{background:var(--bg)}
-#f button,#colar button{display:block;width:100%;margin:14px 0 0}
+#colar button{display:block;width:100%;margin:14px 0 0}
+#f label{margin-top:8px;font-size:.95rem}
+#f input,#f select{padding:7px 10px}
+#f textarea{padding:8px 10px}
+.par{display:flex;flex-wrap:wrap;column-gap:12px}
+.par>div{flex:1 1 220px}
+.acoes{display:flex;gap:10px;margin-top:12px}
+.acoes button{margin:0}
+.acoes button:first-child{flex:2}
+.acoes button:last-child{flex:1}
 :focus-visible{outline:3px solid #f0a500;outline-offset:2px}
 </style>
 <body>
@@ -56,15 +65,16 @@ footer{margin-top:24px;font-size:.8rem;opacity:.75;text-align:center}
 <input type="hidden" id="clinica" value="CLÍNICA DA FAMÍLIA VILA MARIANA">
 <label for="equipe">Equipe</label><select id="equipe" required><option value="">Escolha a equipe</option><option>ESPAÇO FAMÍLIA</option><option>ESPERANÇA</option></select>
 <label for="paciente">Nome do paciente</label><input id="paciente" required>
-<label for="doc">CNS ou CPF</label><input id="doc" inputmode="numeric" required>
-<label for="tel">Telefone(s)</label><input id="tel" type="text" inputmode="tel" required>
+<div class="par"><div><label for="doc">CNS ou CPF</label><input id="doc" inputmode="numeric" required>
+</div><div><label for="tel">Telefone(s)</label><input id="tel" type="text" inputmode="tel" required>
+</div></div>
 <label for="meds">Medicamentos e forma de uso (um por linha)</label>
-<textarea id="meds" rows="5" required>CONFORME RECEITA ANEXA.
+<textarea id="meds" rows="3" required>CONFORME RECEITA ANEXA.
 </textarea>
-<button>Abrir PDF (A4)</button><button type="reset" class="alt">Limpar</button>
+<div class="acoes"><button>Abrir PDF (A4)</button><button type="reset" class="alt">Limpar</button></div>
 </form>
 <p id="msg" role="status"></p>
-<footer>Desenvolvido pela equipe da CF Vila Mariana<br>© 2026 · Versão 1.22</footer>
+<footer>Desenvolvido pela equipe da CF Vila Mariana<br>© 2026 · Versão 1.23</footer>
 </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
